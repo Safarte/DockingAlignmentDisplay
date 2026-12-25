@@ -1,4 +1,4 @@
-﻿/* Docking Alignement Display
+/* Docking Alignement Display
  * Copyright (C) 2026  Safarte
  *
  * Use of this source code is governed by an MIT-style
@@ -77,6 +77,7 @@ namespace DockingAlignmentDisplay
 
         // Tangent Velocity
         private Label _tvelLabel;
+        private Label _xyLabel;
         private VisualElement _tvelLine;
         private VisualElement _tvelMarker;
 
@@ -84,7 +85,7 @@ namespace DockingAlignmentDisplay
 
         private void OnEnable()
         {
-            var window = GetComponent<UIDocument>();
+            var window = GetComponent<PanelRenderer>();
 
             // Set up localization
             if (window.TryGetComponent<DocumentLocalization>(out var localization))
@@ -92,16 +93,17 @@ namespace DockingAlignmentDisplay
             else
                 window.EnableLocalization();
 
+
             // root Visual Element
-            _container = window.rootVisualElement;
-            _container.CenterByDefault();
+            _container = window.GetWindowRoot();
+            _container.SetDefaultPosition(size => new Vector2(90, 150));
 
             // Move the GUI to its starting position
-            _container.style.translate = new Vector2(200, 0);
+
 
             // Hide the GUI by default
             _container.style.display = DisplayStyle.None;
-            
+
             // Close Button
             _closeButton = _container.Q<Button>("close-button");
             _closeButton.clicked += () => SetEnabled(false);
@@ -111,6 +113,7 @@ namespace DockingAlignmentDisplay
             _cvelLabel = _container.Q<Label>("cvel");
             _tofsLabel = _container.Q<Label>("tofs");
             _tvelLabel = _container.Q<Label>("tvel");
+            _xyLabel = _container.Q<Label>("xy");
 
             // Main display
             _screen = _container.Q<VisualElement>("screen");
@@ -157,8 +160,7 @@ namespace DockingAlignmentDisplay
                 SetEnabled(false);
 
             // Close UI if not controlling a vessel
-            if (Game.ViewController?.GetActiveSimVessel() is null)
-                SetEnabled(false);
+            if (Game.ViewController?.GetActiveSimVessel() is null) { SetEnabled(false); return; }
 
             // Update screen dimensions
             _screenWidth = _screen.resolvedStyle.width;
@@ -252,6 +254,7 @@ namespace DockingAlignmentDisplay
             _tangentCrosshairVert.EnableInClassList(Green, relativePos.z > 0);
             _tangentCrosshairHori.EnableInClassList(Red, relativePos.z <= 0);
             _tangentCrosshairVert.EnableInClassList(Red, relativePos.z <= 0);
+            _tangentCrosshairHori.style.backgroundColor = _tangentCrosshairVert.style.backgroundColor = relativePos.z > 0 ? (Color)new Color32(0,255,102,255) : (Color)new Color32(255,66,72,255);
 
             float screenX, screenY;
             // Convert xy error to screen coordinates with log scale
@@ -293,6 +296,8 @@ namespace DockingAlignmentDisplay
             _angleVert.EnableInClassList(Gold, relativeOrientation.z < 0);
             _angleHori.EnableInClassList(Red, relativeOrientation.z >= 0);
             _angleVert.EnableInClassList(Red, relativeOrientation.z >= 0);
+            _angleHori.style.backgroundColor = _angleVert.style.backgroundColor = relativeOrientation.z < 0 ? (Color)new Color32(230,190,40,255) : (Color)new Color32(255,66,72,255);
+            _angleHori.style.left = -0.15f * _screenWidth; _angleVert.style.top = -0.15f * _screenHeight;
 
             // Error to screen position
             var screenX = Mathf.Clamp(2.25F * Mathf.Asin(-relativeOrientation.x) * 2 / Mathf.PI, -0.99f, 0.99f);
@@ -316,6 +321,7 @@ namespace DockingAlignmentDisplay
             var rollDeg = Mathf.Abs(relativeRoll * Mathf.Rad2Deg);
             _rotationMarkerSprite.EnableInClassList("tint-green", rollDeg <= 5);
             _rotationMarkerSprite.EnableInClassList("tint-red", rollDeg > 5);
+            _rotationMarkerSprite.style.color = rollDeg <= 5 ? (Color)new Color32(0,255,102,255) : (Color)new Color32(255,66,72,255);
 
             // Screen position
             var screenX = 0.98f * Mathf.Sin(relativeRoll) * _screenWidth / 2;
@@ -388,6 +394,7 @@ namespace DockingAlignmentDisplay
                 _cvelLabel.text = $"CVEL:{ToDisplay(cVel)}m/s";
                 _tofsLabel.text = $"TOFS:{ToDisplay(tOfs)}m";
                 _tvelLabel.text = $"TVEL:{ToDisplay(tVel)}m/s";
+                _xyLabel.text = $"X: {relativePos.x:+0.00;-0.00;0.00} m    Y: {relativePos.y:+0.00;-0.00;0.00} m";
             }
             else
             {
@@ -397,6 +404,7 @@ namespace DockingAlignmentDisplay
                 _cvelLabel.text = $"CVEL:{na,7}m/s";
                 _tofsLabel.text = $"TOFS:{na,7}m";
                 _tvelLabel.text = $"TVEL:{na,7}m/s";
+                _xyLabel.text = "X: --    Y: --";
             }
         }
     }

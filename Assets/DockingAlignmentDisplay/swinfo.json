@@ -8,7 +8,7 @@
   "version": "0.5.0",
   "version_check": "https://raw.githubusercontent.com/Safarte/DockingAlignmentDisplay/main/Assets/DockingAlignmentDisplay/swinfo.json",
   "ksp2_version": {
-    "min": "0.2.8.5",
+    "min": "0.2.9.0",
     "max": "*"
   },
   "dependencies": [

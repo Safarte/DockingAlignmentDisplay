@@ -56,3 +56,5 @@ The small green arrow indicates the current tangent velocity vector between your
 - **CVEL (Course Velocity)**: Relative velocity between the vessel and the target docking port in the axis parallel to the target port.
 - **TOFS (Tangent Offset)**: Distance from the vessel to the target docking port in the plane tangent to the parallel axis.
 - **TVEL (Tangent Velocity)**: Relative velocity between the vessel and the target docking port in the plane tangent to the parallel axis.
+
+For the 26w47a compatibility port, see [the build and test notes](../REDUX-26W47A.md).

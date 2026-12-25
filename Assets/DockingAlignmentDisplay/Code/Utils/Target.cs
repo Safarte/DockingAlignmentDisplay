@@ -1,4 +1,4 @@
-﻿/* Docking Alignement Display
+/* Docking Alignement Display
  * Copyright (C) 2026  Safarte
  *
  * Use of this source code is governed by an MIT-style
@@ -9,6 +9,7 @@
 using KSP.Api;
 using KSP.Game;
 using KSP.Sim.impl;
+using KSP.Sim;
 using UnityEngine;
 
 // ReSharper disable once CheckNamespace
@@ -23,13 +24,13 @@ namespace DockingAlignmentDisplay.Utils
         private SimulationObjectModel _currentTarget;
 
         // Active vessel's orbit
-        private PatchedConicsOrbit _orbit;
+        private IKeplerPatch _orbit;
 
         // Target's frame of reference
         private ICoordinateSystem _targetFrame;
 
         // Target's orbit
-        private PatchedConicsOrbit _targetOrbit;
+        private IKeplerPatch _targetOrbit;
 
         // Target's basis
         private Vector3d _tgtFwd;
@@ -131,7 +132,7 @@ namespace DockingAlignmentDisplay.Utils
             }
         }
 
-        public bool IsValid => _activeVessel.HasTargetObject && _currentTarget is { IsPart: true } &&
+        public bool IsValid => _activeVessel != null && _activeVessel.HasTargetObject && _orbit != null && _targetFrame != null && _currentTarget is { IsPart: true } &&
                                _targetOrbit != null &&
                                _orbit.referenceBody == _targetOrbit.referenceBody;
 
@@ -151,9 +152,9 @@ namespace DockingAlignmentDisplay.Utils
             _currentTarget = _activeVessel.TargetObject;
 
             // Get target's orbit
-            _targetOrbit = _currentTarget.Orbit as PatchedConicsOrbit;
+            _targetOrbit = _currentTarget.Orbit as IKeplerPatch;
             if (_currentTarget.IsPart)
-                _targetOrbit = _currentTarget.Part.PartOwner.SimulationObject.Orbit as PatchedConicsOrbit;
+                _targetOrbit = _currentTarget.Part.PartOwner.SimulationObject.Orbit as IKeplerPatch;
 
             // Target frame & basis
             _targetFrame = _currentTarget.transform.coordinateSystem;

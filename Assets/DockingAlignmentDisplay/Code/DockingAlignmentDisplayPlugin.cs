@@ -8,10 +8,10 @@
 
 using System;
 using System.Threading.Tasks;
-using JetBrains.Annotations;
+
 using Redux.ExtraModTypes;
-using ReduxLib.Configuration;
-using ReduxLib.Configuration.Attributes;
+using SpaceWarp2.API.Configuration;
+using SpaceWarp2.API.Configuration.Attributes;
 using SpaceWarp2.UI.API.Appbar;
 using UitkForKsp2.API;
 using UnityEngine;
@@ -24,10 +24,10 @@ namespace DockingAlignmentDisplay
 {
     public class DockingAlignmentDisplayPlugin : KerbalMod
     {
-        [PublicAPI] public const string ModGuid = "DockingAlignmentDisplay";
-        [PublicAPI] public const string ModName = "Docking Alignment Display";
+        public const string ModGuid = "DockingAlignmentDisplay";
+        public const string ModName = "Docking Alignment Display";
 
-        [PublicAPI] public static DockingAlignmentDisplayPlugin Instance { get; set; }
+        public static DockingAlignmentDisplayPlugin Instance { get; set; }
 
         public const string ToolbarFlightButtonID = "BTN-DockingAlignmentDisplayFlight";
 
@@ -48,12 +48,12 @@ namespace DockingAlignmentDisplay
         {
             Instance = this;
 
-            var dadUxmlHandle = Assets.LoadAssetAsync<VisualTreeAsset>($"Assets/{ModGuid}/UI/{ModGuid}.uxml");
+
             var appbarIconHandle = Assets.LoadAssetAsync<Texture2D>($"Assets/{ModGuid}/Images/icon.png");
 
             try
             {
-                await Task.WhenAll(dadUxmlHandle.Task, appbarIconHandle.Task);
+                await appbarIconHandle.Task;
             }
             catch (Exception e)
             {
@@ -64,15 +64,7 @@ namespace DockingAlignmentDisplay
                 return;
             }
 
-            if (dadUxmlHandle.Status != AsyncOperationStatus.Succeeded)
-            {
-                Debug.LogError(
-                    $"{ModName}: Failed to load the window UXML asset. Status: {dadUxmlHandle.Status}. Exception: {dadUxmlHandle.OperationException}"
-                );
-                return;
-            }
-            
-            var dadUxml = dadUxmlHandle.Result;
+            var dadUxml = DadHud.Create();
             var windowOptions = new WindowOptions
             {
                 // The ID of the window. It should be unique to your mod.
